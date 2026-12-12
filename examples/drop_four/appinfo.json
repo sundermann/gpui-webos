@@ -1,0 +1,12 @@
+{
+  "id": "org.gpui.webos.dropfour",
+  "version": "0.1.0",
+  "type": "native",
+  "main": "app",
+  "title": "Drop Four",
+  "vendor": "gpui-webos contributors",
+  "icon": "icon.png",
+  "nativeLifeCycleInterfaceVersion": 2,
+  "handlesRelaunch": true,
+  "requiredMemory": 64
+}

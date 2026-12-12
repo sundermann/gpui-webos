@@ -1,0 +1,7 @@
+/target/
+/build/
+/dist/
+/tools/sdl-webos/
+/.idea/
+/.DS_Store
+__pycache__/

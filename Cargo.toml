@@ -1,0 +1,64 @@
+[package]
+name = "gpui-webos"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+license = "Apache-2.0"
+description = "Native GPUI platform for LG webOS TV using SDL-webOS and OpenGL ES"
+readme = "README.md"
+repository = "https://github.com/sundermann/gpui-webos"
+documentation = "https://docs.rs/gpui-webos"
+categories = ["gui", "development-tools"]
+keywords = ["gpui", "webos", "sdl2"]
+include = [
+    "/src", "/examples", "/scripts",
+    "/tools/*.py", "/tools/*.sh", "/tools/licenses",
+    "/tools/sdl-webos/lib/libSDL2.a", "/tools/sdl-webos/include/SDL2/SDL_config.h",
+    "/build.rs", "/Dockerfile", "/README.md", "/LICENSE", "/Cargo.lock",
+]
+
+[dependencies]
+anyhow = "1"
+gpui = { version = "=0.3.0", default-features = false }
+log = "0.4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform_macos = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+gpui = { version = "=0.3.0", default-features = false, features = ["windows-manifest"] }
+gpui_platform_windows = { version = "=0.3.0", default-features = false, features = ["d3d11"] }
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+gpui_platform_web = { version = "=0.3.0", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+futures = "0.3"
+gpui_renderer_wgpu = "=0.3.0"
+raw-window-handle = "0.6"
+sdl2 = { version = "0.38.1", features = ["raw-window-handle"] }
+smol = "2"
+uuid = "1"
+
+# Keep Cargo from selecting newer registry versions over the webOS patches.
+[target.'cfg(all(target_os = "linux", target_arch = "arm"))'.dependencies]
+wgpu = { version = "=31.0.1", default-features = false }
+khronos-egl = { version = "=6.0.0", default-features = false }
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+env_logger = "0.11"
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
+wasm-bindgen = "0.2"
+
+# Applications must repeat these patches at their workspace root (see README).
+[patch.crates-io]
+wgpu = { git = "https://github.com/sundermann/wgpu", rev = "668219081552a33412d4094a7a3115f7ad55d07a" }
+khronos-egl = { git = "https://github.com/zed-industries/khronos-egl", rev = "42214b36347b108fd9630ca6254b96dde59e04fe" }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.release]
+strip = "debuginfo"

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPUI on webOS</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { height: 100%; margin: 0; background: #121b25; color: #f1f6fa; }
+    #status { position: fixed; inset: 0; display: grid; place-items: center; font: 20px system-ui; }
+  </style>
+</head>
+<body>
+  <div id="status" role="status">Loading GPUI…</div>
+  <script type="module">
+    const status = document.getElementById("status");
+    try {
+      const { default: init, start } = await import("./example.js");
+      const [_, font] = await Promise.all([init(), fetch("./system-font")]);
+      if (!font.ok) throw new Error("Could not read the system font");
+      start(new Uint8Array(await font.arrayBuffer()));
+      status.remove();
+    } catch (error) {
+      status.textContent = `Could not start GPUI. ${error.message}`;
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
